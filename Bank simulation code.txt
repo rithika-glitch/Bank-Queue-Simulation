@@ -1,0 +1,117 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX 100
+#define NAME_LENGTH 50
+
+typedef struct {
+    char name[NAME_LENGTH];
+} Customer;
+
+typedef struct {
+    Customer queue[MAX];
+    int front;
+    int rear;
+} Queue;
+
+// Initialize queue
+void initQueue(Queue *q) {
+    q->front = -1;
+    q->rear = -1;
+}
+
+// Check if queue is full
+int isFull(Queue *q) {
+    return q->rear == MAX - 1;
+}
+
+// Check if queue is empty
+int isEmpty(Queue *q) {
+    return q->front == -1 || q->front > q->rear;
+}
+
+// Enqueue operation
+void enqueue(Queue *q, char name[]) {
+    if (isFull(q)) {
+        printf("Queue is full! Cannot add more customers.\n");
+        return;
+    }
+
+    if (q->front == -1) q->front = 0;
+    q->rear++;
+    strcpy(q->queue[q->rear].name, name);
+    printf("Customer '%s' added to the queue.\n", name);
+}
+
+// Dequeue operation
+void dequeue(Queue *q) {
+    if (isEmpty(q)) {
+        printf("Queue is empty. No customers to serve.\n");
+        return;
+    }
+
+    printf("Customer '%s' has been served and removed from the queue.\n", q->queue[q->front].name);
+    q->front++;
+
+    // Reset queue if all customers are served
+    if (q->front > q->rear) {
+        q->front = q->rear = -1;
+    }
+}
+
+// Display queue
+void display(Queue *q) {
+    if (isEmpty(q)) {
+        printf("Queue is empty.\n");
+        return;
+    }
+
+    printf("Current customers in the queue:\n");
+    for (int i = q->front; i <= q->rear; i++) {
+        printf("- %s\n", q->queue[i].name);
+    }
+}
+
+// Main menu
+int main() {
+    Queue q;
+    initQueue(&q);
+
+    int choice;
+    char name[NAME_LENGTH];
+
+    do {
+        printf("\n--- Bank Queue Simulation ---\n");
+        printf("1. Enqueue Customer\n");
+        printf("2. Dequeue Customer (Serve)\n");
+        printf("3. Display Queue\n");
+        printf("4. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+        getchar(); // Consume newline character after scanf
+
+        switch (choice) {
+            case 1:
+                printf("Enter customer name: ");
+                fgets(name, NAME_LENGTH, stdin);
+                name[strcspn(name, "\n")] = '\0';  // Remove newline
+                enqueue(&q, name);
+                break;
+            case 2:
+                dequeue(&q);
+                break;
+            case 3:
+                display(&q);
+                break;
+            case 4:
+                printf("Exiting simulation. Goodbye!\n");
+                break;
+            default:
+                printf("Invalid choice. Please choose 1-4.\n");
+        }
+
+    } while (choice != 4);
+
+    return 0;
+}
